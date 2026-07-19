@@ -1,0 +1,11 @@
+# Common workspace settings
+.idea/
+.vscode/
+.DS_Store
+*.log
+*.tmp
+*.local
+node_modules/
+dist/
+target/
+.angular/

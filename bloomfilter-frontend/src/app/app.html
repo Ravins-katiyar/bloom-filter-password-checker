@@ -1,0 +1,287 @@
+<div class="app-container">
+  <!-- Glowing header background -->
+  <div class="glow-bg"></div>
+
+  <!-- Main header -->
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="shield-icon">🛡️</span>
+      <div class="logo-text">
+        <h1>AEGIS FILTER</h1>
+        <span class="subtitle">High-Fidelity Bloom Filter Password Analyzer</span>
+      </div>
+    </div>
+    <div class="server-status" [ngClass]="{'status-error': error, 'status-ok': !error && result}">
+      <span class="status-dot"></span>
+      <span class="status-label">{{ error ? 'Simulator Mode' : (result ? 'Connected to Spring Boot' : 'Ready') }}</span>
+    </div>
+  </header>
+
+  <!-- Dashboard Content Grid -->
+  <main class="dashboard-grid">
+
+    <!-- LEFT COLUMN: Password Input & Analytics -->
+    <section class="dashboard-panel panel-input">
+      <div class="panel-header">
+        <span class="panel-icon">🔑</span>
+        <h2>Password Evaluation</h2>
+      </div>
+
+      <div class="panel-body">
+        <!-- Password input block -->
+        <div class="input-group">
+          <label for="password-input">Enter password to check</label>
+          <div class="input-wrapper">
+            <input 
+              [type]="passwordVisible ? 'text' : 'password'" 
+              id="password-input" 
+              [(ngModel)]="password" 
+              (input)="onPasswordInput()"
+              placeholder="Type your password..."
+              [disabled]="loading"
+              autocomplete="off"
+            />
+            <button 
+              type="button" 
+              class="btn-toggle-visible" 
+              (click)="togglePasswordVisibility()" 
+              [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'"
+            >
+              {{ passwordVisible ? '👁️' : '🔒' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Password Strength Meter -->
+        <div class="strength-meter-section" *ngIf="password">
+          <div class="strength-meta">
+            <span class="strength-label">Strength: <strong [style.color]="strength.color">{{ strength.label }}</strong></span>
+            <span class="score-label">{{ strength.score }}/5</span>
+          </div>
+          <div class="strength-bar-container">
+            <div class="strength-bar-segment" *ngFor="let step of [1,2,3,4,5]; let i = index">
+              <div 
+                class="strength-bar-fill" 
+                [style.background-color]="strength.score > i ? strength.color : 'transparent'"
+              ></div>
+            </div>
+          </div>
+          
+          <!-- Criteria list -->
+          <ul class="criteria-list">
+            <li [ngClass]="{'criteria-met': password.length >= 8}">
+              <span class="bullet"></span> At least 8 characters
+            </li>
+            <li [ngClass]="{'criteria-met': /[A-Z]/.test(password)}">
+              <span class="bullet"></span> Uppercase letter (A-Z)
+            </li>
+            <li [ngClass]="{'criteria-met': /[a-z]/.test(password)}">
+              <span class="bullet"></span> Lowercase letter (a-z)
+            </li>
+            <li [ngClass]="{'criteria-met': /[0-9]/.test(password)}">
+              <span class="bullet"></span> Numeric character (0-9)
+            </li>
+            <li [ngClass]="{'criteria-met': /[^A-Za-z0-9]/.test(password)}">
+              <span class="bullet"></span> Special character (@, $, !, etc.)
+            </li>
+          </ul>
+        </div>
+
+        <!-- Action Button -->
+        <button 
+          class="btn-analyze" 
+          [disabled]="!password || loading" 
+          (click)="analyzePassword()"
+        >
+          <span *ngIf="!loading">Analyze Password Integrity</span>
+          <span *ngIf="loading" class="spinner-container">
+            <span class="spinner"></span> Running Bloom Filter...
+          </span>
+        </button>
+
+        <div *ngIf="error" class="warning-alert">
+          <span class="alert-icon">⚠️</span>
+          <p>{{ error }}</p>
+        </div>
+
+        <!-- Evaluation Results Cards -->
+        <div class="results-container">
+          <!-- Neutral / Idle State -->
+          <div class="result-card state-idle" *ngIf="!result && !loading">
+            <span class="card-icon">⏳</span>
+            <h3>Idle State</h3>
+            <p>Type a password above and click Analyze to check it against our Bloom Filter data set containing 100,000 compromised entries.</p>
+          </div>
+
+          <!-- Loading / Probing State -->
+          <div class="result-card state-evaluating" *ngIf="loading && !result">
+            <div class="radar-container">
+              <div class="radar-ring pulse-1"></div>
+              <div class="radar-ring pulse-2"></div>
+              <div class="radar-scan"></div>
+              <span class="radar-icon">📡</span>
+            </div>
+            <h3>Probing Bit Matrix</h3>
+            <p *ngIf="activeProbeIndex !== -1">Checking index calculations for seed <strong>{{ activeProbeIndex }}</strong>...</p>
+            <p *ngIf="activeProbeIndex === -1">Contacting backend services...</p>
+          </div>
+
+          <!-- Result: Compromised / Weak -->
+          <div class="result-card state-compromised" *ngIf="result && result.weak">
+            <div class="shield-glowing border-red">
+              <span class="shield-inner">⚠️</span>
+            </div>
+            <h3>Compromised Password</h3>
+            <p class="result-desc">{{ result.message }}</p>
+            <div class="p-explanation">
+              <strong>Match Probable:</strong> The Bloom Filter matched all 10 hashes. This password is highly likely to be compromised and should not be used.
+            </div>
+          </div>
+
+          <!-- Result: Safe / Safe from leakage -->
+          <div class="result-card state-safe" *ngIf="result && !result.weak">
+            <div class="shield-glowing border-green">
+              <span class="shield-inner">✓</span>
+            </div>
+            <h3>Secure Password</h3>
+            <p class="result-desc">{{ result.message }}</p>
+            <div class="p-explanation">
+              <strong>100% Guaranteed:</strong> At least one bit returned a value of 0. In a Bloom Filter, false negatives are impossible; therefore, this password is guaranteed to not be in the database.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Bloom Filter Visualizer -->
+    <section class="dashboard-panel panel-visualizer">
+      <div class="panel-header">
+        <span class="panel-icon">🧬</span>
+        <h2>Bloom Filter Visualizer</h2>
+      </div>
+
+      <div class="panel-body">
+        <!-- Live SHA-1 Hash -->
+        <div class="visualizer-block sha-display">
+          <label>Password SHA-1 Signature</label>
+          <div class="sha-box">
+            <code class="sha-value" *ngIf="sha1Hash">{{ sha1Hash }}</code>
+            <code class="sha-placeholder" *ngIf="!sha1Hash">No password input provided</code>
+          </div>
+          <span class="sha-help-text">HIBP (Have I Been Pwned) standard matches uppercase SHA-1 values.</span>
+        </div>
+
+        <!-- Hashing Function Step Table -->
+        <div class="visualizer-block hash-table-container">
+          <label>Hash Projections (10 Optimal Seeds)</label>
+          <div class="table-scroll-wrapper">
+            <table class="hash-table">
+              <thead>
+                <tr>
+                  <th>Seed (i)</th>
+                  <th>Hash Function Input</th>
+                  <th>First 32 Bits of SHA-256</th>
+                  <th>Integer Output</th>
+                  <th>Bit Array Index</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr 
+                  *ngFor="let h of hashes" 
+                  [ngClass]="{
+                    'row-active': activeProbeIndex === h.seed,
+                    'row-found': h.probeStatus === 'found',
+                    'row-missing': h.probeStatus === 'missing'
+                  }"
+                >
+                  <td class="cell-seed">{{ h.seed }}</td>
+                  <td class="cell-input"><code>{{ h.input }}</code></td>
+                  <td class="cell-sha"><code>{{ h.sha256Hex.substring(0, 8) }}...</code></td>
+                  <td class="cell-int">{{ h.signedInt }}</td>
+                  <td class="cell-index font-mono">
+                    <span class="status-marker" [ngClass]="h.probeStatus"></span>
+                    {{ h.index }}
+                  </td>
+                </tr>
+                <tr *ngIf="hashes.length === 0">
+                  <td colspan="5" class="table-empty">No calculations run yet. Input a password to see hash mappings.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Probing Simulation -->
+        <div class="visualizer-block simulator-section" *ngIf="hashes.length > 0">
+          <label>Bit Array Simulation (Probing Live Indices)</label>
+          
+          <div *ngIf="showEarlyExitNotice" class="early-exit-card">
+            <span class="exit-icon">⚡</span>
+            <div>
+              <h4>Optimized Early Exit Triggered!</h4>
+              <p>
+                Probe for seed <strong>{{ earlyExitSeed }}</strong> returned <strong>0</strong>. 
+                The system immediately halts evaluation because a Bloom Filter cannot contain the item if any index returns 0. 
+                Remaining seeds ({{ earlyExitSeed + 1 }}-9) were skipped, saving computation.
+              </p>
+            </div>
+          </div>
+
+          <div class="probe-visualization-grid">
+            <div 
+              *ngFor="let h of hashes" 
+              class="probe-node"
+              [ngClass]="h.probeStatus"
+            >
+              <div class="node-header">
+                <span class="node-seed">Seed {{ h.seed }}</span>
+                <span class="node-status-text">
+                  {{ h.probeStatus === 'idle' ? 'Unchecked' : '' }}
+                  {{ h.probeStatus === 'probing' ? 'Probing...' : '' }}
+                  {{ h.probeStatus === 'found' ? '1 (Match)' : '' }}
+                  {{ h.probeStatus === 'missing' ? '0 (Mismatch)' : '' }}
+                </span>
+              </div>
+              <div class="node-body">
+                <div class="index-badge">Index {{ h.index }}</div>
+                <div class="bit-circle">
+                  <span class="bit-val">
+                    {{ h.probeStatus === 'found' ? '1' : (h.probeStatus === 'missing' ? '0' : '?') }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Math parameters footer -->
+        <div class="math-card">
+          <h4>Bloom Filter Specifications</h4>
+          <div class="math-grid">
+            <div class="math-stat">
+              <span class="math-value">1,437,758</span>
+              <span class="math-label">Bit Array Size (m)</span>
+            </div>
+            <div class="math-stat">
+              <span class="math-value">100,000</span>
+              <span class="math-label">Inserted Items (n)</span>
+            </div>
+            <div class="math-stat">
+              <span class="math-value">10</span>
+              <span class="math-label">Hash Functions (k)</span>
+            </div>
+            <div class="math-stat">
+              <span class="math-value">0.1%</span>
+              <span class="math-label">False Positive Rate (p)</span>
+            </div>
+          </div>
+          <div class="formula-info">
+            <p><strong>Optimal Sizing Formulas:</strong></p>
+            <code>m = - (n * ln(p)) / (ln(2)²) ≈ 1.44M bits</code><br/>
+            <code>k = (m / n) * ln(2) ≈ 10 hashes</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
