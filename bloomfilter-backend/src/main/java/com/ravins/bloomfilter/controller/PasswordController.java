@@ -4,6 +4,9 @@ import com.ravins.bloomfilter.service.BloomFilterService;
 import com.ravins.bloomfilter.dto.PasswordCheckResponse;
 import com.ravins.bloomfilter.dto.HashProbeDto;
 import com.ravins.bloomfilter.generator.HashUtil;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +27,7 @@ import java.util.Map;
 public class PasswordController {
 
     private final BloomFilterService bloomFilterService;
+    private static final Logger logger = LoggerFactory.getLogger(PasswordController.class);
 
     // Use constructor injection, which is standard Spring best practice
     @Autowired
@@ -50,6 +54,7 @@ public class PasswordController {
             errorResponse.put("message", "Missing 'password' field in request body");
             return ResponseEntity.badRequest().body(errorResponse);
         }
+        logger.info("is PasswordWeek!!!");
 
         boolean isWeak = bloomFilterService.isPasswordWeak(password);
         List<HashProbeDto> probes = bloomFilterService.getProbes(password);
