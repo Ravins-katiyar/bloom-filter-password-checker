@@ -6,6 +6,12 @@ The project features a **Spring Boot** backend serving a REST API and an **Angul
 
 ---
 
+## 📺 Interactive Analyzer Demo
+
+https://github.com/Ravins-katiyar/bloom-filter-password-checker/raw/main/assets/demo.mp4
+
+---
+
 ## 📐 Mathematical & Design Foundations
 
 A Bloom Filter is a space-efficient probabilistic data structure used to test whether an element is a member of a set. 
