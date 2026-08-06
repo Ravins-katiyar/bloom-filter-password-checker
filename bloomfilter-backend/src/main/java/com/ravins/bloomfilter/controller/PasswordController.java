@@ -22,7 +22,7 @@ import java.util.Map;
  * transmitting sensitive passwords in URL query parameters.
  */
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {"http://localhost:8080", "http://localhost:4200"})
 @RequestMapping("/api/passwords")
 public class PasswordController {
 
