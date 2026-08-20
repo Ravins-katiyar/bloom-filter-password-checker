@@ -9,11 +9,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Random;
 
-/**
- * Orchestrator class responsible for generating the sample password dataset.
- * Combines PasswordGenerator and HashUtil to stream hashed passwords into a file
- * matching the Have I Been Pwned dataset format with O(1) memory usage.
- */
+
 public class GenerateSampleDataset {
 
     // Configure SLF4J Logger for professional application logging

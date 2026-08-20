@@ -16,11 +16,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * REST Controller exposing API endpoints for checking passwords.
- * Enforces secure practices by only allowing POST requests to avoid
- * transmitting sensitive passwords in URL query parameters.
- */
+
 @RestController
 @CrossOrigin(origins = {"http://localhost:8080", "http://localhost:4200"})
 @RequestMapping("/api/passwords")
@@ -35,14 +31,7 @@ public class PasswordController {
         this.bloomFilterService = bloomFilterService;
     }
 
-    /**
-     * Checks if a password is weak using a POST request body.
-     * Enforces that the payload is transmitted securely in the HTTP request body
-     * rather than query parameters, preventing leakage in server and proxy logs.
-     *
-     * @param body JSON map containing the 'password' key
-     * @return JSON response detailing if the password is weak
-     */
+    
     @PostMapping("/check")
     public ResponseEntity<?> checkPassword(@RequestBody Map<String, String> body) {
         String password = body.get("password");

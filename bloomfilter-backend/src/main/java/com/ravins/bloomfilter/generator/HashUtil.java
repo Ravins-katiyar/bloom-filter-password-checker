@@ -14,13 +14,6 @@ public class HashUtil {
         // Private constructor to prevent instantiation of utility class
     }
 
-    /**
-     * Computes the SHA-1 hash of the given input string and returns it in uppercase hex format.
-     * Mimics the Have I Been Pwned database hash standard.
-     *
-     * @param input The plain text password to hash
-     * @return The SHA-1 hash in uppercase hexadecimal (40 characters)
-     */
     public static String sha1(String input) {
         try {
             // Get a SHA-1 MessageDigest instance

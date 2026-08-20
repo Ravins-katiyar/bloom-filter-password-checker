@@ -18,11 +18,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Spring Service that manages the lifecycle of the Bloom Filter.
- * Responsible for loading the password hashes dataset at startup
- * and performing lookup queries on user passwords.
- */
+
 @Service
 public class BloomFilterService {
 
