@@ -1,0 +1,50 @@
+<div class="lobby">
+  <header class="lobby-header">
+    <div class="logo">
+      <span class="logo-icon">💬</span>
+      <div class="logo-text">
+        <h1>AEGIS LOBBY</h1>
+        <span class="subtitle">Live Socket Chat</span>
+      </div>
+    </div>
+    <div
+      class="connection-status"
+      [ngClass]="{
+        'status-ready': appServices.status('socket-lobby') === 'ready',
+        'status-waiting': appServices.status('socket-lobby') === 'pending'
+      }"
+    >
+      <span class="status-dot"></span>
+      <span class="status-label">
+        {{ appServices.status('socket-lobby') === 'ready' ? 'Connected' : 'Connecting...' }}
+      </span>
+    </div>
+  </header>
+
+  <main class="lobby-messages">
+    <div class="message" *ngFor="let m of messages">
+      <div class="message-meta">
+        <span class="message-sender">{{ m.payload.sender }}</span>
+        <span class="message-time">{{ m.timestamp | date:"HH:mm:ss" }}</span>
+      </div>
+      <div class="message-body">{{ m.payload.text }}</div>
+    </div>
+    <div *ngIf="messages.length === 0" class="empty-state">
+      <p>No messages yet. Say hello to the lobby!</p>
+    </div>
+  </main>
+
+  <footer class="lobby-input">
+    <form (submit)="sendMessage()">
+      <div class="input-wrapper">
+        <input
+          id="lobby-message-input"
+          [(ngModel)]="draft"
+          placeholder="Type a message..."
+          autocomplete="off"
+        />
+        <button type="submit" [disabled]="!draft.trim()">Send</button>
+      </div>
+    </form>
+  </footer>
+</div>

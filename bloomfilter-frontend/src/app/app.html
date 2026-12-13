@@ -1,1 +1,28 @@
-<app-bloom-filter-analyzer></app-bloom-filter-analyzer>
+<!-- Navigation -->
+<nav class="app-nav">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <span class="nav-logo">🛡️</span>
+      <span class="nav-title">AEGIS FILTER</span>
+    </div>
+    <div class="nav-links">
+      <a
+        routerLink="/bloom-filter"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+      >
+        Bloom Filter
+      </a>
+      <a
+        routerLink="/socket-lobby"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+      >
+        Socket Lobby
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Router outlet -->
+<router-outlet></router-outlet>

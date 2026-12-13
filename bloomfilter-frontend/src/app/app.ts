@@ -1,10 +1,14 @@
-import { Component } from '@angular/core';
-import { BloomFilterAnalyzer } from './components/bloom-filter-analyzer/bloom-filter-analyzer';
+import { Component, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { ApplicationServices } from './services/application-services/application-services';
 
 @Component({
   selector: 'app-root',
-  imports: [BloomFilterAnalyzer],
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
-export class App {}
+export class App {
+  protected readonly appServices = inject(ApplicationServices);
+}

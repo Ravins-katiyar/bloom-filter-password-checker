@@ -1,21 +1,26 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
-import { PasswordService } from './services/password.service';
+import { ApplicationServices } from './services/application-services/application-services';
 import { of } from 'rxjs';
 
 describe('App', () => {
-  let mockPasswordService: any;
+  let mockAppServices: any;
 
   beforeEach(async () => {
-    mockPasswordService = {
-      checkPassword: () => of({ weak: false, message: 'Safe', sha1Hash: '', probes: [] })
+    mockAppServices = {
+      route: () => of({}),
+      markReady: () => {},
+      receive: () => {},
+      status: () => 'pending',
     };
 
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        { provide: PasswordService, useValue: mockPasswordService }
-      ]
+        provideRouter([]),
+        { provide: ApplicationServices, useValue: mockAppServices },
+      ],
     }).compileComponents();
   });
 
@@ -25,11 +30,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should render router-outlet', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('AEGIS FILTER');
+    expect(compiled.querySelector('router-outlet')?.tagName).toBe('ROUTER-OUTLET');
   });
 });
